@@ -1,8 +1,10 @@
+import csv
 import json
 import os
 from datetime import datetime
 
 FILE_NAME = "expenses.json"
+CSV_FILE_NAME = "expenses_export.csv"
 
 def load_expenses():
     if os.path.exists(FILE_NAME):
@@ -67,6 +69,18 @@ def show_summary(expenses):
     for cat, amt in category_totals.items():
         print(f"  - {cat}: ₹{amt:.2f}")
 
+def export_to_csv(expenses):
+    if not expenses:
+        print("\nNo expenses available to export.")
+        return
+
+    with open(CSV_FILE_NAME, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=["date", "category", "amount", "note"])
+        writer.writeheader()
+        writer.writerows(expenses)
+
+    print(f"✅ Exported {len(expenses)} expenses to '{CSV_FILE_NAME}'!")
+
 def main():
     expenses = load_expenses()
     while True:
@@ -74,7 +88,8 @@ def main():
         print("1. Add Expense")
         print("2. View All Expenses")
         print("3. View Spending Summary")
-        print("4. Exit")
+        print("4. Export to CSV")
+        print("5. Exit")
         choice = input("Choose an option: ").strip()
 
         if choice == "1":
@@ -84,6 +99,8 @@ def main():
         elif choice == "3":
             show_summary(expenses)
         elif choice == "4":
+            export_to_csv(expenses)
+        elif choice == "5":
             print("Goodbye!")
             break
         else:
