@@ -25,6 +25,8 @@ def add_expense(expenses):
         return
 
     category = input("Enter category (Food, Travel, Bills, Other): ").strip().title()
+    if not category:
+        category = "Other"
     note = input("Enter a short note: ").strip()
     date = datetime.now().strftime("%Y-%m-%d %H:%M")
 
@@ -37,17 +39,51 @@ def add_expense(expenses):
     save_expenses(expenses)
     print("✅ Expense added successfully!")
 
+def view_expenses(expenses):
+    if not expenses:
+        print("\nNo expenses recorded yet.")
+        return
+
+    print("\n--- All Expenses ---")
+    print(f"{'Date':<18} | {'Category':<12} | {'Amount':<10} | {'Note'}")
+    print("-" * 60)
+    for exp in expenses:
+        print(f"{exp['date']:<18} | {exp['category']:<12} | ₹{exp['amount']:<9.2f} | {exp['note']}")
+
+def show_summary(expenses):
+    if not expenses:
+        print("\nNo expenses to summarize.")
+        return
+
+    total = sum(exp["amount"] for exp in expenses)
+    category_totals = {}
+    for exp in expenses:
+        cat = exp["category"]
+        category_totals[cat] = category_totals.get(cat, 0) + exp["amount"]
+
+    print("\n--- Spending Summary ---")
+    print(f"Total Spent: ₹{total:.2f}")
+    print("\nBy Category:")
+    for cat, amt in category_totals.items():
+        print(f"  - {cat}: ₹{amt:.2f}")
+
 def main():
     expenses = load_expenses()
     while True:
-        print("\n--- Expense Tracker ---")
+        print("\n=== Expense Tracker ===")
         print("1. Add Expense")
-        print("2. Exit")
-        choice = input("Choose an option: ")
+        print("2. View All Expenses")
+        print("3. View Spending Summary")
+        print("4. Exit")
+        choice = input("Choose an option: ").strip()
 
         if choice == "1":
             add_expense(expenses)
         elif choice == "2":
+            view_expenses(expenses)
+        elif choice == "3":
+            show_summary(expenses)
+        elif choice == "4":
             print("Goodbye!")
             break
         else:
@@ -55,3 +91,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
